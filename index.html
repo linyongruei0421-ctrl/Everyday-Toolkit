@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日常小工具箱</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Tone.js 音效庫 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+    <!-- 載入 Inter 與 Noto Sans TC 字型 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 液態金屬網格背景 (Liquid Metal Mesh) */
+        body {
+            background-color: #d8dde6;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(255, 255, 255, 0.92) 0px, transparent 48%),
+                radial-gradient(at 100% 0%, rgba(148, 163, 184, 0.55) 0px, transparent 52%),
+                radial-gradient(at 100% 100%, rgba(226, 232, 240, 0.85) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(100, 116, 139, 0.38) 0px, transparent 52%);
+            background-attachment: fixed;
+            transition: background-color 0.4s ease, color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        /* 金屬配色主題變數 */
+        html[data-metal="rose"] body {
+            background-color: #eadbd8;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(255, 245, 245, 0.92) 0px, transparent 48%),
+                radial-gradient(at 100% 0%, rgba(244, 179, 170, 0.55) 0px, transparent 52%),
+                radial-gradient(at 100% 100%, rgba(252, 231, 243, 0.85) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(190, 125, 118, 0.35) 0px, transparent 52%);
+        }
+        html[data-metal="gold"] body {
+            background-color: #eae4d3;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(255, 252, 235, 0.92) 0px, transparent 48%),
+                radial-gradient(at 100% 0%, rgba(217, 186, 116, 0.50) 0px, transparent 52%),
+                radial-gradient(at 100% 100%, rgba(254, 243, 199, 0.82) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(161, 130, 74, 0.32) 0px, transparent 52%);
+        }
+        html[data-metal="titanium"] body {
+            background-color: #cfd4dc;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(241, 245, 249, 0.72) 0px, transparent 48%),
+                radial-gradient(at 100% 0%, rgba(71, 85, 105, 0.52) 0px, transparent 52%),
+                radial-gradient(at 100% 100%, rgba(148, 163, 184, 0.65) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(30, 41, 59, 0.42) 0px, transparent 52%);
+        }
+        html.dark[data-metal="rose"] body {
+            background-color: #160e10;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(244, 114, 182, 0.22) 0px, transparent 48%),
+                radial-gradient(at 100% 0%, rgba(190, 125, 118, 0.30) 0px, transparent 52%),
+                radial-gradient(at 100% 100%, rgba(24, 16, 20, 0.95) 0px, transparent 55%);
+        }
+        html.dark[data-metal="gold"] body {
+            background-color: #14110b;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(234, 179, 8, 0.20) 0px, transparent 48%),
+                radial-gradient(at 100% 0%, rgba(161, 130, 74, 0.30) 0px, transparent 52%),
+                radial-gradient(at 100% 100%, rgba(24, 20, 12, 0.95) 0px, transparent 55%);
+        }
+        html.dark[data-metal="titanium"] body {
+            background-color: #07080a;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(100, 116, 139, 0.20) 0px, transparent 48%),
+                radial-gradient(at 100% 0%, rgba(30, 41, 59, 0.45) 0px, transparent 52%),
+                radial-gradient(at 100% 100%, rgba(9, 10, 14, 0.98) 0px, transparent 55%);
+        }
+
+        /* 浮動光暈裝飾 */
+        /* 浮動光暈裝飾 */
+        @keyframes floatBlob {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(24px, -18px) scale(1.06); }
+        }
+        @keyframes liquidSheen {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .blob-anim {
+            animation: floatBlob 14s ease-in-out infinite;
+        }
+        .blob-anim-delayed {
+            animation: floatBlob 18s ease-in-out infinite reverse;
+        }
+
+        /* 液態金屬質感卡片 (Liquid Metal Chrome) */
+        .glass-card {
+            background: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.82) 0%,
+                rgba(203, 213, 225, 0.48) 28%,
+                rgba(255, 255, 255, 0.78) 52%,
+                rgba(148, 163, 184, 0.42) 76%,
+                rgba(241, 245, 249, 0.80) 100%
+            );
+            background-size: 200% 200%;
+            animation: liquidSheen 12s ease-in-out infinite;
+            backdrop-filter: blur(26px) saturate(150%) contrast(1.06);
+            -webkit-backdrop-filter: blur(26px) saturate(150%) contrast(1.06);
+            border: 1px solid rgba(255, 255, 255, 0.90);
+            box-shadow:
+                0 22px 48px -14px rgba(15, 23, 42, 0.24),
+                0 4px 14px -4px rgba(15, 23, 42, 0.10),
+                inset 0 2px 1px rgba(255, 255, 255, 0.98),
+                inset 0 -2px 3px rgba(100, 116, 139, 0.28);
+        }
+        /* 流光邊框光暈 */
+        .tilt-card:hover {
+            box-shadow:
+                0 24px 54px -12px rgba(15, 23, 42, 0.28),
+                0 0 0 1px rgba(255, 255, 255, 0.75),
+                0 0 24px -4px rgba(255, 255, 255, 0.45),
+                inset 0 2px 1px rgba(255, 255, 255, 0.98);
+        }
+        html.dark .tilt-card:hover {
+            box-shadow:
+                0 26px 56px -12px rgba(0, 0, 0, 0.82),
+                0 0 0 1px rgba(226, 232, 240, 0.36),
+                0 0 26px -6px rgba(186, 230, 253, 0.26),
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.42);
+        }
+        /* 喝水進度條液態流動效果 */
+        .water-bar {
+            background: linear-gradient(90deg, #38bdf8, #6366f1, #22d3ee, #38bdf8);
+            background-size: 200% 100%;
+            animation: liquidSheen 4s linear infinite;
+        }
+
+        .glass-subtle {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.68) 0%, rgba(203, 213, 225, 0.34) 50%, rgba(255, 255, 255, 0.58) 100%);
+            backdrop-filter: blur(16px) saturate(140%);
+            -webkit-backdrop-filter: blur(16px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.78);
+            box-shadow:
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+                inset 0 -1px 0 rgba(100, 116, 139, 0.16);
+        }
+        html.dark .glass-subtle {
+            background: linear-gradient(135deg, rgba(226, 232, 240, 0.14) 0%, rgba(30, 41, 59, 0.32) 50%, rgba(226, 232, 240, 0.08) 100%);
+            border: 1px solid rgba(226, 232, 240, 0.18);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.18),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+        }
+
+        /* 3D 滑鼠傾斜與液態金屬鏡面反光 */
+        .tilt-card {
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+            will-change: transform;
+        }
+        .tilt-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background: radial-gradient(
+                circle at var(--glare-x, 50%) var(--glare-y, 50%),
+                rgba(255, 255, 255, calc(var(--glare-strength, 0.55) * 0.92)) 0%,
+                rgba(203, 213, 225, calc(var(--glare-strength, 0.55) * 0.42)) 18%,
+                rgba(148, 163, 184, calc(var(--glare-strength, 0.55) * 0.18)) 36%,
+                transparent 65%
+            );
+            mix-blend-mode: overlay;
+            opacity: var(--glare-opacity, 0);
+            transition: opacity 0.25s ease;
+            z-index: 10;
+        }
+        html.dark .tilt-card::after {
+            background: radial-gradient(
+                circle at var(--glare-x, 50%) var(--glare-y, 50%),
+                rgba(255, 255, 255, calc(var(--glare-strength, 0.55) * 0.70)) 0%,
+                rgba(186, 230, 253, calc(var(--glare-strength, 0.55) * 0.22)) 22%,
+                rgba(196, 181, 253, calc(var(--glare-strength, 0.55) * 0.12)) 38%,
+                transparent 66%
+            );
+            mix-blend-mode: screen;
+        }
+        .tilt-card > * {
+            position: relative;
+            z-index: 1;
+        }
+        /* 按鈕 3D 傾斜與液態金屬高光 */
+        .tilt-btn {
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+            will-change: transform;
+        }
+        .tilt-btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background: radial-gradient(
+                circle at var(--glare-x, 50%) var(--glare-y, 50%),
+                rgba(255, 255, 255, calc(var(--glare-strength, 0.55) * 0.90)) 0%,
+                rgba(226, 232, 240, calc(var(--glare-strength, 0.55) * 0.34)) 28%,
+                transparent 68%
+            );
+            mix-blend-mode: overlay;
+            opacity: var(--glare-opacity, 0);
+            transition: opacity 0.2s ease;
+            z-index: 1;
+        }
+        .tilt-btn > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 面板淡入上浮動畫 */
+        .fade-in-up {
+            animation: fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* SVG 圓環進度條 */
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.5s linear, stroke 0.3s ease;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        /* 抽籤跳動高亮動畫 */
+        @keyframes winnerPop {
+            0% { transform: scale(0.9); }
+            45% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+        .animate-winner {
+            animation: winnerPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.35);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.55);
+        }
+    </style>
+</head>
+<body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-indigo-500/20 selection:text-indigo-700 dark:selection:text-indigo-200">
+
+    <!-- 背景浮動光球裝飾 -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div class="blob-anim absolute -top-24 -left-24 w-96 h-96 rounded-full bg-fuchsia-300/30 dark:bg-indigo-600/20 blur-3xl"></div>
+        <div class="blob-anim-delayed absolute top-1/3 -right-24 w-[26rem] h-[26rem] rounded-full bg-sky-300/30 dark:bg-purple-600/20 blur-3xl"></div>
+    </div>
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-30 px-4 pt-4">
+        <div class="max-w-3xl mx-auto glass-card rounded-2xl px-4 py-3 flex items-center justify-between transition-all">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white flex items-center justify-center shadow-lg shadow-indigo-500/25">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-300 dark:to-fuchsia-300 bg-clip-text text-transparent">日常小工具箱</h1>
+                    <p id="todayDate" class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums"></p>
+                </div>
+            </div>
+
+            <!-- 滑順深淺色切換開關 -->
+            <button id="themeToggle" aria-label="切換深淺色模式" class="relative w-14 h-8 rounded-full glass-subtle p-1 transition-all duration-300 flex items-center hover:scale-105 active:scale-95">
+                <span class="sr-only">切換深淺色模式</span>
+                <div id="themeThumb" class="w-6 h-6 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 dark:from-indigo-400 dark:to-violet-600 shadow-md flex items-center justify-center text-white transition-transform duration-300 dark:translate-x-6">
+                    <!-- 太陽 (淺色) -->
+                    <svg class="w-3.5 h-3.5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                    <!-- 月亮 (深色) -->
+                    <svg class="w-3.5 h-3.5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                </div>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6">
+        
+        <!-- 分頁標籤列 -->
+        <nav class="glass-card rounded-2xl p-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-6">
+            <button data-tab="todo" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all duration-200 bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-md shadow-indigo-500/25">
+                <span class="text-base">📝</span>
+                <span>待辦清單</span>
+                <span id="navTodoBadge" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-white/25 text-white tabular-nums hidden">0</span>
+            </button>
+            <button data-tab="pomodoro" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-700/50">
+                <span class="text-base">⏱️</span>
+                <span>番茄鐘</span>
+            </button>
+            <button data-tab="converter" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-700/50">
+                <span class="text-base">📏</span>
+                <span>單位換算</span>
+            </button>
+            <button data-tab="decider" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-700/50">
+                <span class="text-base">🎲</span>
+                <span>隨機決定</span>
+            </button>
+            <button data-tab="water" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-700/50">
+                <span class="text-base">💧</span>
+                <span>喝水紀錄</span>
+            </button>
+            <button data-tab="split" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-700/50">
+                <span class="text-base">💸</span>
+                <span>分帳計算</span>
+            </button>
+            <button data-tab="notes" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-700/50">
+                <span class="text-base">📌</span>
+                <span>便利貼</span>
+            </button>
+            <button data-tab="password" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-700/50">
+                <span class="text-base">🔐</span>
+                <span>密碼產生</span>
+            </button>
+        </nav>
+
+        <!-- 反光強度與金屬配色控制列 -->
+        <div class="glass-card rounded-2xl px-4 py-3 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">🎨 金屬色</span>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" data-metal="chrome" class="metal-btn px-2.5 py-1 rounded-full text-[11px] font-semibold glass-subtle border border-indigo-500/40 text-slate-700 dark:text-slate-100">銀鉻</button>
+                    <button type="button" data-metal="rose" class="metal-btn px-2.5 py-1 rounded-full text-[11px] font-semibold glass-subtle text-rose-700 dark:text-rose-200">玫瑰金</button>
+                    <button type="button" data-metal="gold" class="metal-btn px-2.5 py-1 rounded-full text-[11px] font-semibold glass-subtle text-amber-800 dark:text-amber-200">香檳金</button>
+                    <button type="button" data-metal="titanium" class="metal-btn px-2.5 py-1 rounded-full text-[11px] font-semibold glass-subtle text-slate-800 dark:text-slate-200">黑鈦</button>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 flex-1 sm:max-w-[230px]">
+                <label for="glareSlider" class="flex items-center gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                    <span>✨</span><span>反光</span>
+                </label>
+                <input id="glareSlider" type="range" min="0" max="100" value="55" class="flex-1 h-1.5 rounded-full accent-indigo-500 cursor-pointer">
+                <span id="glareValue" class="text-xs font-bold text-indigo-600 dark:text-indigo-300 tabular-nums w-9 text-right">55%</span>
+            </div>
+        </div>
+
+        <!-- 自訂 Toast 提示框 -->
+        <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-4 z-50 px-5 py-3 rounded-2xl bg-slate-900/90 dark:bg-white/95 backdrop-blur-md text-white dark:text-slate-900 text-sm font-medium shadow-2xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+            <span id="toastIcon">✨</span>
+            <span id="toastMsg">提示訊息</span>
+        </div>
+
+        <!-- 工具 1: 待辦清單 (To-Do List) -->
+        <section id="tab-todo" class="tab-panel tilt-card fade-in-up glass-card rounded-3xl p-5 sm:p-7">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500/15 to-violet-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-lg shadow-inner">📝</div>
+                    <div>
+                        <h2 class="text-lg font-bold leading-tight">待辦清單</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">把想法寫下來，一件件完成它</p>
+                    </div>
+                </div>
+                <span id="todoStats" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 tabular-nums border border-indigo-500/15">
+                    0 項未完成
+                </span>
+            </div>
+
+            <!-- 新增任務表單 -->
+            <form id="todoForm" class="flex gap-2.5 mb-4">
+                <input type="text" id="todoInput" placeholder="新增今天的待辦事項..." class="flex-1 px-4 py-3 rounded-2xl glass-subtle focus:outline-none focus:ring-2 focus:ring-indigo-500/60 text-sm placeholder:text-slate-400 transition-all" autocomplete="off">
+                <button type="submit" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-500 hover:from-indigo-600 hover:to-violet-600 text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 transition-all hover:-translate-y-0.5 active:scale-95 whitespace-nowrap">
+                    ＋ 新增
+                </button>
+            </form>
+
+            <!-- 篩選列 -->
+            <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200/60 dark:border-slate-700/60">
+                <div class="inline-flex p-1 rounded-xl glass-subtle gap-1">
+                    <button data-filter="all" class="todo-filter-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm">全部</button>
+                    <button data-filter="active" class="todo-filter-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100">未完成</button>
+                    <button data-filter="completed" class="todo-filter-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100">已完成</button>
+                </div>
+                <button id="clearCompletedBtn" class="text-xs font-medium text-rose-500 hover:text-rose-600 dark:text-rose-400 dark:hover:text-rose-300 transition-colors hidden">
+                    清除已完成
+                </button>
+            </div>
+
+            <!-- 任務列表 -->
+            <ul id="todoList" class="space-y-2.5 max-h-[360px] overflow-y-auto pr-1">
+                <!-- 由 JavaScript 動態渲染 -->
+            </ul>
+        </section>
+
+        <!-- 工具 2: 番茄鐘計時器 (Pomodoro Timer) -->
+        <section id="tab-pomodoro" class="tab-panel tilt-card hidden fade-in-up glass-card rounded-3xl p-5 sm:p-8 text-center">
+            <!-- 標題 -->
+            <div class="flex items-center justify-center gap-2.5 mb-6">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500/15 to-orange-500/20 flex items-center justify-center text-lg">⏱️</div>
+                <h2 class="text-lg font-bold">專注番茄鐘</h2>
+            </div>
+
+            <!-- 模式切換 (25 / 5 / 15) -->
+            <div class="inline-flex flex-wrap justify-center p-1.5 rounded-2xl glass-subtle gap-1 mb-8">
+                <button data-mode="focus" class="pomo-mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-md shadow-rose-500/25">
+                    專注 25 分
+                </button>
+                <button data-mode="short" class="pomo-mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-700/50">
+                    短休息 5 分
+                </button>
+                <button data-mode="long" class="pomo-mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-700/50">
+                    長休息 15 分
+                </button>
+            </div>
+
+            <!-- 進度圓環與時間顯示 -->
+            <div class="relative w-64 h-64 mx-auto mb-8 flex items-center justify-center">
+                <svg class="w-full h-full drop-shadow-sm" viewBox="0 0 240 240">
+                    <defs>
+                        <linearGradient id="ringGradFocus" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f43f5e"/>
+                            <stop offset="100%" stop-color="#fb923c"/>
+                        </linearGradient>
+                        <linearGradient id="ringGradShort" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#10b981"/>
+                            <stop offset="100%" stop-color="#06b6d4"/>
+                        </linearGradient>
+                        <linearGradient id="ringGradLong" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#6366f1"/>
+                            <stop offset="100%" stop-color="#a855f7"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- 背景軌道 -->
+                    <circle class="text-slate-200/70 dark:text-slate-700/60" stroke-width="12" stroke="currentColor" fill="transparent" r="102" cx="120" cy="120"/>
+                    <!-- 漸層進度環 -->
+                    <circle id="progressRing" class="progress-ring__circle" stroke="url(#ringGradFocus)" stroke-width="12" stroke-linecap="round" fill="transparent" r="102" cx="120" cy="120"/>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span id="timerDisplay" class="text-5xl sm:text-6xl font-extrabold tracking-tight tabular-nums text-slate-800 dark:text-white">25:00</span>
+                    <span id="timerStatus" class="text-xs font-semibold mt-2 px-3 py-1 rounded-full glass-subtle text-slate-600 dark:text-slate-300">準備就緒</span>
+                </div>
+            </div>
+
+            <!-- 控制按鈕 -->
+            <div class="flex items-center justify-center gap-3">
+                <button id="timerToggleBtn" class="px-9 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 hover:brightness-105 text-white font-semibold shadow-lg shadow-rose-500/25 transition-all hover:-translate-y-0.5 active:scale-95 min-w-[130px]">
+                    開始專注
+                </button>
+                <button id="timerResetBtn" class="px-5 py-3.5 rounded-2xl glass-subtle hover:bg-white/70 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-200 font-semibold transition-all hover:-translate-y-0.5 active:scale-95">
+                    重設
+                </button>
+            </div>
+        </section>
+
+        <!-- 工具 3: 生活單位換算器 (Unit Converter) -->
+        <section id="tab-converter" class="tab-panel tilt-card hidden fade-in-up glass-card rounded-3xl p-5 sm:p-7">
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500/15 to-indigo-500/20 flex items-center justify-center text-lg">📏</div>
+                <div>
+                    <h2 class="text-lg font-bold leading-tight">生活單位換算器</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">輸入任一側數值即可即時雙向換算</p>
+                </div>
+            </div>
+
+            <!-- 類別選擇 -->
+            <div class="grid grid-cols-3 gap-2 mb-6">
+                <button data-cat="length" class="conv-cat-btn py-2.5 px-3 rounded-2xl text-sm font-semibold transition-all bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-md shadow-indigo-500/25">
+                    📐 長度
+                </button>
+                <button data-cat="weight" class="conv-cat-btn py-2.5 px-3 rounded-2xl text-sm font-semibold transition-all glass-subtle text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/50">
+                    ⚖️ 重量
+                </button>
+                <button data-cat="temp" class="conv-cat-btn py-2.5 px-3 rounded-2xl text-sm font-semibold transition-all glass-subtle text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/50">
+                    🌡️ 溫度
+                </button>
+            </div>
+
+            <!-- 雙向換算面板 -->
+            <div class="grid sm:grid-cols-[1fr_auto_1fr] gap-4 items-center">
+                <!-- 左側 -->
+                <div class="p-4 sm:p-5 rounded-2xl glass-subtle focus-within:ring-2 focus-within:ring-indigo-500/50 transition-all">
+                    <label for="convInputA" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">數值 A</label>
+                    <input type="number" id="convInputA" value="1" step="any" class="w-full text-3xl font-bold bg-transparent focus:outline-none tabular-nums mb-3 text-slate-800 dark:text-white">
+                    <select id="convUnitA" class="w-full px-3 py-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                </div>
+
+                <!-- 互換按鈕 -->
+                <div class="flex justify-center">
+                    <button id="swapUnitsBtn" aria-label="互換單位" class="w-11 h-11 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-lg shadow-indigo-500/25 flex items-center justify-center transition-transform duration-300 hover:scale-110 active:rotate-180">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- 右側 -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-indigo-500/10 dark:bg-indigo-500/15 border border-indigo-500/20 focus-within:ring-2 focus-within:ring-indigo-500/50 transition-all">
+                    <label for="convInputB" class="block text-xs font-medium text-indigo-600 dark:text-indigo-300 mb-2">數值 B</label>
+                    <input type="number" id="convInputB" value="100" step="any" class="w-full text-3xl font-bold bg-transparent focus:outline-none tabular-nums mb-3 text-indigo-700 dark:text-indigo-200">
+                    <select id="convUnitB" class="w-full px-3 py-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-indigo-300/50 dark:border-indigo-700/60 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                </div>
+            </div>
+        </section>
+
+        <!-- 工具 4: 隨機決定器 (Random Decider) -->
+        <section id="tab-decider" class="tab-panel tilt-card hidden fade-in-up glass-card rounded-3xl p-5 sm:p-7">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-500/15 to-purple-500/20 flex items-center justify-center text-lg">🎲</div>
+                    <div>
+                        <h2 class="text-lg font-bold leading-tight">隨機決定器</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">選擇障礙救星，今天吃什麼？</p>
+                    </div>
+                </div>
+                <button id="loadPresetBtn" class="text-xs font-semibold px-3 py-1.5 rounded-full glass-subtle text-indigo-600 dark:text-indigo-300 hover:bg-white/70 dark:hover:bg-slate-700/60 transition-all">
+                    🍜 重置晚餐範例
+                </button>
+            </div>
+
+            <!-- 結果展示卡片 -->
+            <div id="deciderBanner" class="mb-6 p-7 rounded-3xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white text-center shadow-xl shadow-indigo-500/25 relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-white/15 blur-xl"></div>
+                <div class="absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-white/10 blur-xl"></div>
+                <p class="text-xs font-medium uppercase tracking-widest opacity-85 mb-1.5 relative">命運的選擇是</p>
+                <div id="deciderResult" class="text-3xl sm:text-4xl font-extrabold min-h-[2.75rem] flex items-center justify-center relative">
+                    點擊下方開始抽籤
+                </div>
+            </div>
+
+            <!-- 新增選項標籤輸入 -->
+            <form id="deciderForm" class="flex gap-2 mb-4">
+                <input type="text" id="deciderInput" placeholder="新增選項（例如：麻辣燙）..." class="flex-1 px-4 py-2.5 rounded-2xl glass-subtle focus:outline-none focus:ring-2 focus:ring-indigo-500/60 text-sm transition-all" autocomplete="off">
+                <button type="submit" class="px-4 py-2.5 rounded-2xl glass-subtle hover:bg-white/80 dark:hover:bg-slate-700 text-indigo-600 dark:text-indigo-300 font-semibold text-sm transition-all active:scale-95 whitespace-nowrap">
+                    ＋ 加入
+                </button>
+            </form>
+
+            <!-- 選項標籤區 -->
+            <div id="deciderTags" class="flex flex-wrap gap-2 mb-6 min-h-[56px] p-3.5 rounded-2xl glass-subtle">
+                <!-- 由 JS 渲染 -->
+            </div>
+
+            <!-- 抽籤按鈕 -->
+            <div class="flex gap-3">
+                <button id="pickRandomBtn" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 hover:brightness-105 text-white font-bold shadow-lg shadow-indigo-500/25 transition-all hover:-translate-y-0.5 active:scale-95">
+                    🎲 幫我決定！
+                </button>
+                <button id="clearOptionsBtn" class="px-5 py-3.5 rounded-2xl glass-subtle hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 text-slate-600 dark:text-slate-300 font-semibold text-sm transition-all">
+                    清空
+                </button>
+            </div>
+        </section>
+
+        <!-- 工具 5: 喝水紀錄 -->
+        <section id="tab-water" class="tab-panel tilt-card hidden fade-in-up glass-card rounded-3xl p-5 sm:p-7">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500/20 to-cyan-500/20 flex items-center justify-center text-lg">💧</div>
+                    <div>
+                        <h2 class="text-lg font-bold leading-tight">喝水紀錄</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">每天記得多喝水，保持好精神</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-semibold">
+                    <span class="text-slate-500 dark:text-slate-400">每日目標</span>
+                    <input id="waterGoalInput" type="number" min="500" max="6000" step="100" value="2000" class="w-20 px-2.5 py-1 rounded-xl glass-subtle text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    <span class="text-slate-500 dark:text-slate-400">ml</span>
+                </div>
+            </div>
+            <div class="p-5 rounded-2xl glass-subtle mb-5">
+                <div class="flex items-end justify-between mb-3">
+                    <div>
+                        <span id="waterCurrentText" class="text-4xl font-extrabold tabular-nums text-sky-600 dark:text-sky-300">0</span>
+                        <span class="text-sm font-medium text-slate-500 dark:text-slate-400"> / <span id="waterGoalText">2000</span> ml</span>
+                    </div>
+                    <span id="waterPercentText" class="text-lg font-bold tabular-nums text-indigo-600 dark:text-indigo-300">0%</span>
+                </div>
+                <div class="w-full h-5 rounded-full bg-slate-200/70 dark:bg-slate-800/70 overflow-hidden">
+                    <div id="waterProgressBar" class="water-bar h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+                <button type="button" data-add-water="250" class="water-add-btn py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-cyan-500 text-white font-semibold text-sm shadow-lg shadow-sky-500/20">+ 250 ml</button>
+                <button type="button" data-add-water="500" class="water-add-btn py-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-sky-500 text-white font-semibold text-sm shadow-lg shadow-indigo-500/20">+ 500 ml</button>
+                <button type="button" id="waterResetBtn" class="py-3 rounded-2xl glass-subtle text-slate-600 dark:text-slate-300 font-semibold text-sm hover:text-rose-500">歸零重算</button>
+            </div>
+        </section>
+
+        <!-- 工具 6: 簡易分帳 / 小費計算機 -->
+        <section id="tab-split" class="tab-panel tilt-card hidden fade-in-up glass-card rounded-3xl p-5 sm:p-7">
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-500/20 flex items-center justify-center text-lg">💸</div>
+                <div>
+                    <h2 class="text-lg font-bold leading-tight">分帳計算機</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">聚餐快速算每人應付金額與服務費</p>
+                </div>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-3 mb-5">
+                <label class="p-3.5 rounded-2xl glass-subtle block">
+                    <span class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">總金額 (NT$)</span>
+                    <input id="splitTotal" type="number" min="0" value="1200" class="w-full text-xl font-bold bg-transparent focus:outline-none tabular-nums">
+                </label>
+                <label class="p-3.5 rounded-2xl glass-subtle block">
+                    <span class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">人數</span>
+                    <input id="splitPeople" type="number" min="1" value="4" class="w-full text-xl font-bold bg-transparent focus:outline-none tabular-nums">
+                </label>
+                <label class="p-3.5 rounded-2xl glass-subtle block">
+                    <span class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">服務費 / 小費 (%)</span>
+                    <input id="splitTip" type="number" min="0" max="100" value="10" class="w-full text-xl font-bold bg-transparent focus:outline-none tabular-nums">
+                </label>
+            </div>
+            <div class="p-6 rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white text-center shadow-xl shadow-emerald-500/20 mb-4">
+                <p class="text-xs font-medium uppercase tracking-widest opacity-85 mb-1">每人應付</p>
+                <div id="splitPerPerson" class="text-4xl font-extrabold tabular-nums">NT$ 330</div>
+                <p id="splitSummary" class="text-xs opacity-90 mt-2">含服務費總計 NT$ 1,320</p>
+            </div>
+            <button type="button" id="copySplitBtn" class="w-full py-3 rounded-2xl glass-subtle font-semibold text-sm text-emerald-700 dark:text-emerald-300 hover:bg-white/70 dark:hover:bg-slate-700/60">
+                📋 複製分帳結果
+            </button>
+        </section>
+
+        <!-- 工具 7: 隨手便利貼 -->
+        <section id="tab-notes" class="tab-panel tilt-card hidden fade-in-up glass-card rounded-3xl p-5 sm:p-7">
+            <div class="flex items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 flex items-center justify-center text-lg">📌</div>
+                    <div>
+                        <h2 class="text-lg font-bold leading-tight">隨手便利貼</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">輸入即自動儲存於瀏覽器</p>
+                    </div>
+                </div>
+                <span id="noteSavedStatus" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">已自動儲存</span>
+            </div>
+            <textarea id="quickNotesArea" rows="8" placeholder="在這裡隨手記下臨時想到的帳號、電話、購物備忘..." class="w-full p-4 rounded-2xl glass-subtle focus:outline-none focus:ring-2 focus:ring-amber-500/60 text-sm leading-relaxed resize-y mb-4"></textarea>
+            <div class="flex gap-2.5">
+                <button type="button" id="copyNotesBtn" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold text-sm shadow-lg shadow-amber-500/20">📋 複製內容</button>
+                <button type="button" id="clearNotesBtn" class="px-5 py-3 rounded-2xl glass-subtle text-slate-600 dark:text-slate-300 font-semibold text-sm hover:text-rose-500">清空</button>
+            </div>
+        </section>
+
+        <!-- 工具 8: 密碼產生器 -->
+        <section id="tab-password" class="tab-panel tilt-card hidden fade-in-up glass-card rounded-3xl p-5 sm:p-7">
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500/20 to-fuchsia-500/20 flex items-center justify-center text-lg">🔐</div>
+                <div>
+                    <h2 class="text-lg font-bold leading-tight">密碼產生器</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">一鍵產生高強度隨機密碼</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 p-4 rounded-2xl glass-subtle mb-5">
+                <input id="pwOutput" type="text" readonly class="flex-1 bg-transparent text-lg sm:text-xl font-mono font-bold tracking-wider focus:outline-none text-slate-800 dark:text-white">
+                <button type="button" id="copyPwBtn" class="px-4 py-2 rounded-xl bg-indigo-500 text-white text-xs font-semibold">複製</button>
+            </div>
+            <div class="space-y-4 mb-5">
+                <div class="flex items-center justify-between gap-4">
+                    <span class="text-sm font-semibold">密碼長度</span>
+                    <div class="flex items-center gap-3 flex-1 max-w-[220px]">
+                        <input id="pwLength" type="range" min="8" max="32" value="16" class="flex-1 accent-indigo-500">
+                        <span id="pwLengthVal" class="text-sm font-bold tabular-nums w-7 text-right">16</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 text-sm">
+                    <label class="flex items-center gap-2 p-3 rounded-xl glass-subtle cursor-pointer"><input id="pwUpper" type="checkbox" checked class="accent-indigo-500"> 大寫英文字母</label>
+                    <label class="flex items-center gap-2 p-3 rounded-xl glass-subtle cursor-pointer"><input id="pwLower" type="checkbox" checked class="accent-indigo-500"> 小寫英文字母</label>
+                    <label class="flex items-center gap-2 p-3 rounded-xl glass-subtle cursor-pointer"><input id="pwNum" type="checkbox" checked class="accent-indigo-500"> 數字 (0-9)</label>
+                    <label class="flex items-center gap-2 p-3 rounded-xl glass-subtle cursor-pointer"><input id="pwSym" type="checkbox" checked class="accent-indigo-500"> 特殊符號 (!@#$)</label>
+                </div>
+            </div>
+            <button type="button" id="genPwBtn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white font-bold shadow-lg shadow-violet-500/25">
+                🔄 重新產生密碼
+            </button>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="py-5 text-center text-xs font-medium text-slate-400 dark:text-slate-500">
+        日常小工具箱 &copy; 2026
+    </footer>
+
+    <script>
+        // ==========================================
+        // 全域輔助：今日日期與 Toast 提示
+        // ==========================================
+        const now = new Date();
+        const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+        document.getElementById('todayDate').textContent = 
+            `${now.getFullYear()} / ${String(now.getMonth() + 1).padStart(2, '0')} / ${String(now.getDate()).padStart(2, '0')} 星期${weekdays[now.getDay()]}`;
+
+        let toastTimer = null;
+        function showToast(message, icon = '✨') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = message;
+            document.getElementById('toastIcon').textContent = icon;
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+            }, 2600);
+        }
+
+        // ==========================================
+        // 0. 深淺色模式與分頁切換
+        // ==========================================
+        const htmlEl = document.documentElement;
+        if (localStorage.getItem('toolkit_theme') === 'dark' || 
+            (!localStorage.getItem('toolkit_theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            htmlEl.classList.add('dark');
+        }
+
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            htmlEl.classList.toggle('dark');
+            localStorage.setItem('toolkit_theme', htmlEl.classList.contains('dark') ? 'dark' : 'light');
+        });
+
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabPanels = document.querySelectorAll('.tab-panel');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.tab;
+                tabBtns.forEach(b => {
+                    b.className = 'tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-700/50';
+                });
+                btn.className = 'tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all duration-200 bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-md shadow-indigo-500/25';
+
+                tabPanels.forEach(panel => {
+                    panel.classList.toggle('hidden', panel.id !== `tab-${target}`);
+                });
+            });
+        });
+
+        // ==========================================
+        // 1. 待辦清單 (To-Do List)
+        // ==========================================
+        const todoForm = document.getElementById('todoForm');
+        const todoInput = document.getElementById('todoInput');
+        const todoList = document.getElementById('todoList');
+        const todoStats = document.getElementById('todoStats');
+        const navTodoBadge = document.getElementById('navTodoBadge');
+        const clearCompletedBtn = document.getElementById('clearCompletedBtn');
+        const filterBtns = document.querySelectorAll('.todo-filter-btn');
+
+        let todos = JSON.parse(localStorage.getItem('toolkit_todos')) || [];
+        let currentFilter = 'all';
+
+        function saveTodos() {
+            localStorage.setItem('toolkit_todos', JSON.stringify(todos));
+        }
+
+        function renderTodos() {
+            const activeCount = todos.filter(t => !t.done).length;
+            const completedCount = todos.length - activeCount;
+
+            todoStats.textContent = `${activeCount} 項未完成`;
+            navTodoBadge.textContent = activeCount;
+            navTodoBadge.classList.toggle('hidden', activeCount === 0);
+            clearCompletedBtn.classList.toggle('hidden', completedCount === 0);
+
+            const filtered = todos
+                .map((item, idx) => ({ ...item, idx }))
+                .filter(t => {
+                    if (currentFilter === 'active') return !t.done;
+                    if (currentFilter === 'completed') return t.done;
+                    return true;
+                });
+
+            todoList.innerHTML = '';
+
+            if (filtered.length === 0) {
+                const emptyText = currentFilter === 'completed' ? '還沒有已完成的項目' : '目前沒有待辦事項，輕鬆一下吧 ☕';
+                todoList.innerHTML = `<li class="text-center py-9 text-sm text-slate-400 dark:text-slate-500">${emptyText}</li>`;
+                return;
+            }
+
+            filtered.forEach(todo => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center justify-between gap-3 p-3.5 rounded-2xl glass-subtle hover:bg-white/75 dark:hover:bg-slate-800/60 transition-all duration-200 hover:-translate-y-0.5';
+                
+                li.innerHTML = `
+                    <label class="flex items-center gap-3 flex-1 cursor-pointer select-none min-w-0">
+                        <input type="checkbox" ${todo.done ? 'checked' : ''} class="w-5 h-5 rounded-lg border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer transition-transform active:scale-90">
+                        <span class="text-sm break-all transition-all duration-200 ${todo.done ? 'line-through opacity-50 text-slate-500 dark:text-slate-400' : 'text-slate-700 dark:text-slate-100 font-medium'}"></span>
+                    </label>
+                    <button aria-label="刪除任務" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-all active:scale-90">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                    </button>
+                `;
+
+                li.querySelector('span').textContent = todo.text;
+
+                li.querySelector('input').addEventListener('change', () => {
+                    todos[todo.idx].done = !todos[todo.idx].done;
+                    saveTodos();
+                    renderTodos();
+                });
+
+                li.querySelector('button').addEventListener('click', () => {
+                    todos.splice(todo.idx, 1);
+                    saveTodos();
+                    renderTodos();
+                });
+
+                todoList.appendChild(li);
+            });
+        }
+
+        todoForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const text = todoInput.value.trim();
+            if (!text) return;
+            todos.unshift({ text, done: false });
+            todoInput.value = '';
+            saveTodos();
+            renderTodos();
+            showToast('已新增待辦事項', '✅');
+        });
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentFilter = btn.dataset.filter;
+                filterBtns.forEach(b => {
+                    b.className = 'todo-filter-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100';
+                });
+                btn.className = 'todo-filter-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm';
+                renderTodos();
+            });
+        });
+
+        clearCompletedBtn.addEventListener('click', () => {
+            todos = todos.filter(t => !t.done);
+            saveTodos();
+            renderTodos();
+            showToast('已清除完成的項目', '🧹');
+        });
+
+        renderTodos();
+
+        // ==========================================
+        // 2. 番茄鐘計時器 (Pomodoro Timer)
+        // ==========================================
+        const POMO_MODES = {
+            focus: { time: 25 * 60, label: '開始專注', grad: 'url(#ringGradFocus)', btnClass: 'from-rose-500 to-orange-500 shadow-rose-500/25' },
+            short: { time: 5 * 60, label: '開始短休息', grad: 'url(#ringGradShort)', btnClass: 'from-emerald-500 to-cyan-500 shadow-emerald-500/25' },
+            long:  { time: 15 * 60, label: '開始長休息', grad: 'url(#ringGradLong)', btnClass: 'from-indigo-500 to-purple-500 shadow-indigo-500/25' }
+        };
+
+        let pomoMode = 'focus';
+        let totalTime = POMO_MODES.focus.time;
+        let timeLeft = totalTime;
+        let timerInterval = null;
+        let isRunning = false;
+
+        const timerDisplay = document.getElementById('timerDisplay');
+        const timerStatus = document.getElementById('timerStatus');
+        const timerToggleBtn = document.getElementById('timerToggleBtn');
+        const timerResetBtn = document.getElementById('timerResetBtn');
+        const pomoModeBtns = document.querySelectorAll('.pomo-mode-btn');
+        const progressRing = document.getElementById('progressRing');
+
+        const radius = progressRing.r.baseVal.value;
+        const circumference = radius * 2 * Math.PI;
+        progressRing.style.strokeDasharray = `${circumference} ${circumference}`;
+        progressRing.style.strokeDashoffset = 0;
+
+        function updateTimerUI() {
+            const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+            const s = String(timeLeft % 60).padStart(2, '0');
+            timerDisplay.textContent = `${m}:${s}`;
+            const percent = (timeLeft / totalTime) * 100;
+            progressRing.style.strokeDashoffset = circumference - (percent / 100) * circumference;
+        }
+
+        function playGentleChime() {
+            try {
+                if (typeof Tone !== 'undefined') {
+                    const synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.05, decay: 0.2, sustain: 0.2, release: 1.2 }
+                    }).toDestination();
+                    const now = Tone.now();
+                    synth.triggerAttackRelease('C5', '0.4', now);
+                    synth.triggerAttackRelease('E5', '0.4', now + 0.18);
+                    synth.triggerAttackRelease('G5', '0.8', now + 0.36);
+                }
+            } catch (err) {
+                console.warn('無法播放音效:', err);
+            }
+        }
+
+        function switchPomoMode(mode) {
+            pauseTimer();
+            pomoMode = mode;
+            const cfg = POMO_MODES[mode];
+            totalTime = cfg.time;
+            timeLeft = totalTime;
+
+            pomoModeBtns.forEach(b => {
+                if (b.dataset.mode === mode) {
+                    b.className = `pomo-mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-gradient-to-r ${cfg.btnClass} text-white shadow-md`;
+                } else {
+                    b.className = 'pomo-mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-700/50';
+                }
+            });
+
+            progressRing.setAttribute('stroke', cfg.grad);
+            timerToggleBtn.className = `px-9 py-3.5 rounded-2xl bg-gradient-to-r ${cfg.btnClass} hover:brightness-105 text-white font-semibold shadow-lg transition-all hover:-translate-y-0.5 active:scale-95 min-w-[130px]`;
+            timerToggleBtn.textContent = cfg.label;
+            timerStatus.textContent = '準備就緒';
+            updateTimerUI();
+        }
+
+        function startTimer() {
+            if (timeLeft <= 0) timeLeft = totalTime;
+            isRunning = true;
+            timerToggleBtn.textContent = '暫停';
+            timerStatus.textContent = pomoMode === 'focus' ? '專注進行中...' : '放鬆休息中...';
+
+            if (typeof Tone !== 'undefined' && Tone.context.state !== 'running') {
+                Tone.start();
+            }
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerUI();
+                if (timeLeft <= 0) {
+                    pauseTimer();
+                    playGentleChime();
+                    timerStatus.textContent = '時間到！';
+                    timerToggleBtn.textContent = POMO_MODES[pomoMode].label;
+                    showToast(pomoMode === 'focus' ? '專注完成！起來活動一下吧' : '休息結束，準備繼續出發！', '🔔');
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            isRunning = false;
+            clearInterval(timerInterval);
+            timerToggleBtn.textContent = timeLeft === totalTime ? POMO_MODES[pomoMode].label : '繼續';
+            if (timeLeft > 0 && timeLeft < totalTime) {
+                timerStatus.textContent = '已暫停';
+            }
+        }
+
+        pomoModeBtns.forEach(btn => btn.addEventListener('click', () => switchPomoMode(btn.dataset.mode)));
+        timerToggleBtn.addEventListener('click', () => isRunning ? pauseTimer() : startTimer());
+        timerResetBtn.addEventListener('click', () => {
+            pauseTimer();
+            timeLeft = totalTime;
+            timerStatus.textContent = '準備就緒';
+            timerToggleBtn.textContent = POMO_MODES[pomoMode].label;
+            updateTimerUI();
+        });
+
+        updateTimerUI();
+
+        // ==========================================
+        // 3. 雙向單位換算器 (Unit Converter)
+        // ==========================================
+        const unitData = {
+            length: [
+                { id: 'm', name: '公尺 (m)', factor: 1 },
+                { id: 'cm', name: '公分 (cm)', factor: 0.01 },
+                { id: 'km', name: '公里 (km)', factor: 1000 },
+                { id: 'in', name: '英吋 (in)', factor: 0.0254 },
+                { id: 'ft', name: '英尺 (ft)', factor: 0.3048 }
+            ],
+            weight: [
+                { id: 'kg', name: '公斤 (kg)', factor: 1000 },
+                { id: 'g', name: '公克 (g)', factor: 1 },
+                { id: 'lb', name: '磅 (lb)', factor: 453.59237 },
+                { id: 'oz', name: '盎司 (oz)', factor: 28.34952 }
+            ],
+            temp: [
+                { id: 'c', name: '攝氏 (°C)' },
+                { id: 'f', name: '華氏 (°F)' }
+            ]
+        };
+
+        let convCat = 'length';
+        const convCatBtns = document.querySelectorAll('.conv-cat-btn');
+        const convInputA = document.getElementById('convInputA');
+        const convInputB = document.getElementById('convInputB');
+        const convUnitA = document.getElementById('convUnitA');
+        const convUnitB = document.getElementById('convUnitB');
+        const swapUnitsBtn = document.getElementById('swapUnitsBtn');
+
+        function formatNum(num) {
+            if (!isFinite(num)) return '';
+            return parseFloat(num.toFixed(4)).toString();
+        }
+
+        function convertValue(val, fromId, toId, cat) {
+            if (cat === 'temp') {
+                if (fromId === toId) return val;
+                return fromId === 'c' ? (val * 9 / 5) + 32 : (val - 32) * 5 / 9;
+            }
+            const units = unitData[cat];
+            const fromF = units.find(u => u.id === fromId).factor;
+            const toF = units.find(u => u.id === toId).factor;
+            return (val * fromF) / toF;
+        }
+
+        function syncFromA() {
+            const val = parseFloat(convInputA.value);
+            if (isNaN(val)) { convInputB.value = ''; return; }
+            convInputB.value = formatNum(convertValue(val, convUnitA.value, convUnitB.value, convCat));
+        }
+
+        function syncFromB() {
+            const val = parseFloat(convInputB.value);
+            if (isNaN(val)) { convInputA.value = ''; return; }
+            convInputA.value = formatNum(convertValue(val, convUnitB.value, convUnitA.value, convCat));
+        }
+
+        function populateUnits(cat) {
+            convUnitA.innerHTML = '';
+            convUnitB.innerHTML = '';
+            unitData[cat].forEach(u => {
+                convUnitA.add(new Option(u.name, u.id));
+                convUnitB.add(new Option(u.name, u.id));
+            });
+            convUnitA.selectedIndex = 0;
+            convUnitB.selectedIndex = 1;
+            syncFromA();
+        }
+
+        convCatBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                convCat = btn.dataset.cat;
+                convCatBtns.forEach(b => {
+                    b.className = 'conv-cat-btn py-2.5 px-3 rounded-2xl text-sm font-semibold transition-all glass-subtle text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/50';
+                });
+                btn.className = 'conv-cat-btn py-2.5 px-3 rounded-2xl text-sm font-semibold transition-all bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-md shadow-indigo-500/25';
+                populateUnits(convCat);
+            });
+        });
+
+        convInputA.addEventListener('input', syncFromA);
+        convInputB.addEventListener('input', syncFromB);
+        convUnitA.addEventListener('change', syncFromA);
+        convUnitB.addEventListener('change', syncFromA);
+        swapUnitsBtn.addEventListener('click', () => {
+            const tmp = convUnitA.value;
+            convUnitA.value = convUnitB.value;
+            convUnitB.value = tmp;
+            syncFromA();
+        });
+
+        populateUnits('length');
+
+        // ==========================================
+        // 4. 隨機決定器 (Random Decider)
+        // ==========================================
+        const deciderForm = document.getElementById('deciderForm');
+        const deciderInput = document.getElementById('deciderInput');
+        const deciderTags = document.getElementById('deciderTags');
+        const deciderResult = document.getElementById('deciderResult');
+        const pickRandomBtn = document.getElementById('pickRandomBtn');
+        const loadPresetBtn = document.getElementById('loadPresetBtn');
+        const clearOptionsBtn = document.getElementById('clearOptionsBtn');
+
+        const defaultOptions = ['滷肉飯', '牛肉麵', '義大利麵', '健康餐盒', '日式拉麵', '壽司', '咖哩飯'];
+        let options = [...defaultOptions];
+
+        function renderTags(highlightText = null) {
+            deciderTags.innerHTML = '';
+            if (options.length === 0) {
+                deciderTags.innerHTML = `<span class="text-xs text-slate-400 self-center mx-auto">尚無選項，請在上方新增</span>`;
+                return;
+            }
+            options.forEach((opt, i) => {
+                const isWinner = highlightText === opt;
+                const tag = document.createElement('span');
+                tag.className = `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium transition-all ${
+                    isWinner
+                        ? 'bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-white shadow-md scale-105'
+                        : 'bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700'
+                }`;
+                tag.innerHTML = `<span></span><button type="button" aria-label="移除選項" class="opacity-60 hover:opacity-100 hover:text-rose-500 transition-opacity ml-0.5 text-xs">✕</button>`;
+                tag.querySelector('span').textContent = opt;
+                tag.querySelector('button').addEventListener('click', () => {
+                    options.splice(i, 1);
+                    renderTags();
+                });
+                deciderTags.appendChild(tag);
+            });
+        }
+
+        deciderForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const val = deciderInput.value.trim();
+            if (!val) return;
+            options.push(val);
+            deciderInput.value = '';
+            renderTags();
+        });
+
+        loadPresetBtn.addEventListener('click', () => {
+            options = [...defaultOptions];
+            deciderResult.textContent = '點擊下方開始抽籤';
+            renderTags();
+            showToast('已重置晚餐範例選項', '🍜');
+        });
+
+        clearOptionsBtn.addEventListener('click', () => {
+            options = [];
+            deciderResult.textContent = '請先新增選項';
+            renderTags();
+        });
+
+        let isPicking = false;
+        pickRandomBtn.addEventListener('click', () => {
+            if (isPicking) return;
+            if (options.length === 0) {
+                showToast('請先新增至少一個選項！', '⚠️');
+                return;
+            }
+            if (options.length === 1) {
+                deciderResult.textContent = options[0];
+                renderTags(options[0]);
+                return;
+            }
+
+            isPicking = true;
+            pickRandomBtn.disabled = true;
+            let count = 0;
+            const maxRolls = 14;
+
+            const rollTimer = setInterval(() => {
+                const candidate = options[Math.floor(Math.random() * options.length)];
+                deciderResult.textContent = candidate;
+                renderTags(candidate);
+                count++;
+
+                if (count >= maxRolls) {
+                    clearInterval(rollTimer);
+                    const winner = options[Math.floor(Math.random() * options.length)];
+                    deciderResult.textContent = winner;
+                    deciderResult.classList.remove('animate-winner');
+                    void deciderResult.offsetWidth;
+                    deciderResult.classList.add('animate-winner');
+                    renderTags(winner);
+                    playGentleChime();
+                    showToast(`決定好了：${winner}！`, '🎉');
+                    isPicking = false;
+                    pickRandomBtn.disabled = false;
+                }
+            }, 65);
+        });
+
+        renderTags();
+
+        // ==========================================
+        // 5. 卡片滑鼠 3D 傾斜與反光強度控制
+        // ==========================================
+        const glareSlider = document.getElementById('glareSlider');
+        const glareValue = document.getElementById('glareValue');
+        const tiltCards = document.querySelectorAll('.tilt-card');
+
+        function applyGlareStrength(val) {
+            const normalized = Math.max(0, Math.min(100, val)) / 100;
+            document.documentElement.style.setProperty('--glare-strength', normalized.toFixed(2));
+            glareValue.textContent = `${val}%`;
+            localStorage.setItem('toolkit_glare', String(val));
+        }
+
+        const savedGlare = localStorage.getItem('toolkit_glare');
+        if (savedGlare !== null) {
+            glareSlider.value = savedGlare;
+            applyGlareStrength(Number(savedGlare));
+        } else {
+            applyGlareStrength(Number(glareSlider.value));
+        }
+
+        glareSlider.addEventListener('input', (e) => {
+            applyGlareStrength(Number(e.target.value));
+        });
+
+        function attachTiltEffect(el, maxDeg, perspective = 1000, scale = 1) {
+            el.addEventListener('pointermove', (e) => {
+                if (e.pointerType === 'touch') return;
+                const rect = el.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const px = x / rect.width;
+                const py = y / rect.height;
+
+                const rotateY = (px - 0.5) * 2 * maxDeg;
+                const rotateX = (0.5 - py) * 2 * maxDeg;
+
+                const scaleStr = scale !== 1 ? ` scale(${scale})` : '';
+                el.style.transform = `perspective(${perspective}px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)${scaleStr}`;
+                el.style.setProperty('--glare-x', `${(px * 100).toFixed(1)}%`);
+                el.style.setProperty('--glare-y', `${(py * 100).toFixed(1)}%`);
+                el.style.setProperty('--glare-opacity', '1');
+            });
+
+            el.addEventListener('pointerleave', () => {
+                el.style.transform = '';
+                el.style.setProperty('--glare-opacity', '0');
+            });
+        }
+
+        const MAX_TILT_DEG = 6;
+        tiltCards.forEach(card => attachTiltEffect(card, MAX_TILT_DEG, 1000, 1));
+
+        // 讓頁面上的主要按鈕也套用 3D 傾斜與反光效果（與上方反光強度滑桿連動）
+        const tiltButtons = document.querySelectorAll('main button');
+        tiltButtons.forEach(btn => {
+            btn.classList.add('tilt-btn');
+            attachTiltEffect(btn, 9, 450, 1.03);
+        });
+
+        // 剪貼簿複製輔助 (相容 iFrame)
+        function copyTextSafe(text, successMsg = '已複製到剪貼簿') {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, '📋');
+            } catch (e) {
+                showToast('複製失敗，請手動複製', '⚠️');
+            }
+            document.body.removeChild(ta);
+        }
+
+        // 金屬配色切換
+        const metalBtns = document.querySelectorAll('.metal-btn');
+        function applyMetalTheme(theme) {
+            htmlEl.setAttribute('data-metal', theme);
+            localStorage.setItem('toolkit_metal', theme);
+            metalBtns.forEach(b => {
+                b.classList.toggle('ring-2', b.dataset.metal === theme);
+                b.classList.toggle('ring-indigo-500/50', b.dataset.metal === theme);
+            });
+        }
+        applyMetalTheme(localStorage.getItem('toolkit_metal') || 'chrome');
+        metalBtns.forEach(b => b.addEventListener('click', () => applyMetalTheme(b.dataset.metal)));
+
+        // 手機陀螺儀傾斜支援
+        if (window.DeviceOrientationEvent) {
+            window.addEventListener('deviceorientation', (e) => {
+                if (e.gamma === null || e.beta === null) return;
+                const activePanel = document.querySelector('.tab-panel:not(.hidden)');
+                if (!activePanel) return;
+                const gx = Math.max(-25, Math.min(25, e.gamma)) / 25;
+                const gy = Math.max(-25, Math.min(25, e.beta - 35)) / 25;
+                activePanel.style.transform = `perspective(1000px) rotateX(${(-gy * 5).toFixed(2)}deg) rotateY(${(gx * 5).toFixed(2)}deg)`;
+                activePanel.style.setProperty('--glare-x', `${(50 + gx * 45).toFixed(1)}%`);
+                activePanel.style.setProperty('--glare-y', `${(50 + gy * 45).toFixed(1)}%`);
+                activePanel.style.setProperty('--glare-opacity', '0.85');
+            });
+        }
+
+        // ==========================================
+        // 6. 喝水紀錄
+        // ==========================================
+        const waterGoalInput = document.getElementById('waterGoalInput');
+        const waterCurrentText = document.getElementById('waterCurrentText');
+        const waterGoalText = document.getElementById('waterGoalText');
+        const waterPercentText = document.getElementById('waterPercentText');
+        const waterProgressBar = document.getElementById('waterProgressBar');
+
+        let waterData = JSON.parse(localStorage.getItem('toolkit_water')) || { current: 0, goal: 2000 };
+        waterGoalInput.value = waterData.goal;
+
+        function renderWater() {
+            const pct = Math.min(100, Math.round((waterData.current / Math.max(1, waterData.goal)) * 100));
+            waterCurrentText.textContent = waterData.current;
+            waterGoalText.textContent = waterData.goal;
+            waterPercentText.textContent = `${pct}%`;
+            waterProgressBar.style.width = `${pct}%`;
+            localStorage.setItem('toolkit_water', JSON.stringify(waterData));
+        }
+
+        document.querySelectorAll('.water-add-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                waterData.current += Number(btn.dataset.addWater);
+                renderWater();
+                showToast(`已補水 +${btn.dataset.addWater} ml`, '💧');
+            });
+        });
+        waterGoalInput.addEventListener('change', () => {
+            waterData.goal = Math.max(500, Number(waterGoalInput.value) || 2000);
+            waterGoalInput.value = waterData.goal;
+            renderWater();
+        });
+        document.getElementById('waterResetBtn').addEventListener('click', () => {
+            waterData.current = 0;
+            renderWater();
+            showToast('喝水紀錄已歸零', '🔄');
+        });
+        renderWater();
+
+        // ==========================================
+        // 7. 分帳計算機
+        // ==========================================
+        const splitTotal = document.getElementById('splitTotal');
+        const splitPeople = document.getElementById('splitPeople');
+        const splitTip = document.getElementById('splitTip');
+        const splitPerPerson = document.getElementById('splitPerPerson');
+        const splitSummary = document.getElementById('splitSummary');
+
+        function calcSplit() {
+            const total = Math.max(0, Number(splitTotal.value) || 0);
+            const people = Math.max(1, Math.floor(Number(splitPeople.value) || 1));
+            const tip = Math.max(0, Number(splitTip.value) || 0);
+            const grand = Math.round(total * (1 + tip / 100));
+            const each = Math.ceil(grand / people);
+            splitPerPerson.textContent = `NT$ ${each.toLocaleString()}`;
+            splitSummary.textContent = `含 ${tip}% 服務費總計 NT$ ${grand.toLocaleString()}（${people} 人均分）`;
+        }
+        [splitTotal, splitPeople, splitTip].forEach(el => el.addEventListener('input', calcSplit));
+        document.getElementById('copySplitBtn').addEventListener('click', () => {
+            copyTextSafe(`【聚餐分帳】${splitSummary.textContent}，每人應付 ${splitPerPerson.textContent}`, '已複製分帳結果');
+        });
+        calcSplit();
+
+        // ==========================================
+        // 8. 隨手便利貼
+        // ==========================================
+        const quickNotesArea = document.getElementById('quickNotesArea');
+        const noteSavedStatus = document.getElementById('noteSavedStatus');
+        quickNotesArea.value = localStorage.getItem('toolkit_notes') || '';
+        quickNotesArea.addEventListener('input', () => {
+            localStorage.setItem('toolkit_notes', quickNotesArea.value);
+            noteSavedStatus.textContent = '已自動儲存';
+        });
+        document.getElementById('copyNotesBtn').addEventListener('click', () => {
+            copyTextSafe(quickNotesArea.value, '已複製便利貼內容');
+        });
+        document.getElementById('clearNotesBtn').addEventListener('click', () => {
+            quickNotesArea.value = '';
+            localStorage.removeItem('toolkit_notes');
+            noteSavedStatus.textContent = '已清空';
+        });
+
+        // ==========================================
+        // 9. 密碼產生器
+        // ==========================================
+        const pwOutput = document.getElementById('pwOutput');
+        const pwLength = document.getElementById('pwLength');
+        const pwLengthVal = document.getElementById('pwLengthVal');
+
+        function generatePassword() {
+            const len = Number(pwLength.value);
+            pwLengthVal.textContent = len;
+            let chars = '';
+            if (document.getElementById('pwUpper').checked) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            if (document.getElementById('pwLower').checked) chars += 'abcdefghijklmnopqrstuvwxyz';
+            if (document.getElementById('pwNum').checked) chars += '0123456789';
+            if (document.getElementById('pwSym').checked) chars += '!@#$%^&*()-_=+[]{}';
+            if (!chars) { pwOutput.value = '請至少勾選一項'; return; }
+            let result = '';
+            for (let i = 0; i < len; i++) {
+                result += chars[Math.floor(Math.random() * chars.length)];
+            }
+            pwOutput.value = result;
+        }
+        ['pwLength', 'pwUpper', 'pwLower', 'pwNum', 'pwSym'].forEach(id => {
+            document.getElementById(id).addEventListener('input', generatePassword);
+        });
+        document.getElementById('genPwBtn').addEventListener('click', generatePassword);
+        document.getElementById('copyPwBtn').addEventListener('click', () => {
+            copyTextSafe(pwOutput.value, '已複製密碼');
+        });
+        generatePassword();
+    </script>
+</body>
+</html>
